@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker</title>
+    <style>
+        :root {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --border-color: #30363d;
+            --accent: #58a6ff;
+            --success: #238636;
+            --danger: #da3633;
+            --contribution-0: #161b22;
+            --contribution-1: #0e4429;
+            --contribution-2: #006d32;
+            --contribution-3: #26a641;
+            --contribution-4: #39d353;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f6f8fa;
+            --bg-tertiary: #eaeef2;
+            --text-primary: #1f2328;
+            --text-secondary: #656d76;
+            --border-color: #d0d7de;
+            --contribution-0: #ebedf0;
+            --contribution-1: #9be9a8;
+            --contribution-2: #40c463;
+            --contribution-3: #30a14e;
+            --contribution-4: #216e39;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--contribution-3), var(--contribution-4));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: var(--border-color);
+        }
+
+        .add-habit-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .add-habit-form {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .add-habit-form input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .add-habit-form input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2);
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-picker-wrapper label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .color-picker {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2ea043;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .habits-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .habit-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .habit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .habit-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .habit-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .habit-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .habit-stats {
+            display: flex;
+            gap: 20px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .habit-stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .streak-fire {
+            color: #f97316;
+        }
+
+        .habit-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .today-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .today-check input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--success);
+        }
+
+        .today-check label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .contribution-graph {
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .graph-container {
+            display: flex;
+            gap: 3px;
+        }
+
+        .week-column {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .day-cell {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .day-cell:hover {
+            transform: scale(1.3);
+            outline: 2px solid var(--accent);
+        }
+
+        .month-labels {
+            display: flex;
+            margin-bottom: 8px;
+            padding-left: 0;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .month-label {
+            text-align: left;
+        }
+
+        .legend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-cells {
+            display: flex;
+            gap: 3px;
+        }
+
+        .legend-cell {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .tooltip {
+            position: fixed;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .add-habit-form {
+                flex-direction: column;
+            }
+
+            .add-habit-form input[type="text"] {
+                width: 100%;
+            }
+
+            .habit-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .habit-stats {
+                flex-wrap: wrap;
+            }
+
+            .day-cell {
+                width: 10px;
+                height: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <div class="logo">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                </div>
+                Habit Tracker
+            </h1>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="theme-icon">ð</span>
+                <span id="theme-text">Dark</span>
+            </button>
+        </header>
+
+        <section class="add-habit-section">
+            <form class="add-habit-form" onsubmit="addHabit(event)">
+                <input type="text" id="habit-name" placeholder="Nouvelle habitude (ex: Sport, Lecture, Meditation...)" required>
+                <div class="color-picker-wrapper">
+                    <label for="habit-color">Couleur:</label>
+                    <input type="color" id="habit-color" class="color-picker" value="#39d353">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    Ajouter
+                </button>
+            </form>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="total-habits">0</div>
+                <div class="stat-label">Habitudes actives</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="today-completed">0</div>
+                <div class="stat-label">Completees aujourd'hui</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="best-streak">0</div>
+                <div class="stat-label">Meilleur streak</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="total-completions">0</div>
+                <div class="stat-label">Total completions</div>
+            </div>
+        </section>
+
+        <section class="habits-section" id="habits-container">
+            <div class="empty-state" id="empty-state">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <h3>Aucune habitude</h3>
+                <p>Ajoutez votre premiere habitude pour commencer a suivre vos progres!</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // State
+        let habits = JSON.parse(localStorage.getItem('habits')) || [];
+        let theme = localStorage.getItem('theme') || 'dark';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            renderHabits();
+            updateStats();
+        });
+
+        // Theme
+        function toggleTheme() {
+            theme = theme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('theme', theme);
+            applyTheme();
+        }
+
+        function applyTheme() {
+            document.body.setAttribute('data-theme', theme);
+            document.getElementById('theme-icon').textContent = theme === 'dark' ? 'ð' : 'âï¸';
+            document.getElementById('theme-text').textContent = theme === 'dark' ? 'Dark' : 'Light';
+        }
+
+        // Habits
+        function addHabit(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('habit-name');
+            const colorInput = document.getElementById('habit-color');
+            
+            const habit = {
+                id: Date.now().toString(),
+                name: nameInput.value.trim(),
+                color: colorInput.value,
+                completedDates: [],
+                createdAt: new Date().toISOString()
+            };
+
+            habits.push(habit);
+            saveHabits();
+            renderHabits();
+            updateStats();
+            
+            nameInput.value = '';
+        }
+
+        function deleteHabit(id) {
+            if (confirm('Supprimer cette habitude?')) {
+                habits = habits.filter(h => h.id !== id);
+                saveHabits();
+                renderHabits();
+                updateStats();
+            }
+        }
+
+        function toggleToday(id) {
+            const today = getDateString(new Date());
+            const habit = habits.find(h => h.id === id);
+            
+            if (habit) {
+                const index = habit.completedDates.indexOf(today);
+                if (index > -1) {
+                    habit.completedDates.splice(index, 1);
+                } else {
+                    habit.completedDates.push(today);
+                }
+                saveHabits();
+                renderHabits();
+                updateStats();
+            }
+        }
+
+        function toggleDate(id, date) {
+            const habit = habits.find(h => h.id === id);
+            if (habit) {
+                const index = habit.completedDates.indexOf(date);
+                if (index > -1) {
+                    habit.completedDates.splice(index, 1);
+                } else {
+                    habit.completedDates.push(date);
+                }
+                saveHabits();
+                renderHabits();
+                updateStats();
+            }
+        }
+
+        function saveHabits() {
+            localStorage.setItem('habits', JSON.stringify(habits));
+        }
+
+        // Rendering
+        function renderHabits() {
+            const container = document.getElementById('habits-container');
+            const emptyState = document.getElementById('empty-state');
+
+            if (habits.length === 0) {
+                emptyState.style.display = 'block';
+                container.innerHTML = '';
+                container.appendChild(emptyState);
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            container.innerHTML = habits.map(habit => renderHabitCard(habit)).join('');
+        }
+
+        function renderHabitCard(habit) {
+            const today = getDateString(new Date());
+            const isCompletedToday = habit.completedDates.includes(today);
+            const streak = calculateStreak(habit);
+            const totalCompletions = habit.completedDates.length;
+
+            return `
+                <div class="habit-card">
+                    <div class="habit-header">
+                        <div class="habit-info">
+                            <div class="habit-color" style="background: ${habit.color}"></div>
+                            <span class="habit-name">${escapeHtml(habit.name)}</span>
+                        </div>
+                        <div class="habit-stats">
+                            <div class="habit-stat">
+                                <span class="streak-fire">${streak > 0 ? 'ð¥' : 'ð¤'}</span>
+                                <span>${streak} jour${streak > 1 ? 's' : ''} streak</span>
+                            </div>
+                            <div class="habit-stat">
+                                <span>â</span>
+                                <span>${totalCompletions} total</span>
+                            </div>
+                        </div>
+                        <div class="habit-actions">
+                            <div class="today-check">
+                                <input type="checkbox" 
+                                    id="today-${habit.id}" 
+                                    ${isCompletedToday ? 'checked' : ''} 
+                                    onchange="toggleToday('${habit.id}')">
+                                <label for="today-${habit.id}">Aujourd'hui</label>
+                            </div>
+                            <button class="btn btn-danger" onclick="deleteHabit('${habit.id}')">
+                                Supprimer
+                            </button>
+                        </div>
+                    </div>
+                    <div class="contribution-graph">
+                        ${renderContributionGraph(habit)}
+                    </div>
+                    <div class="legend">
+                        <span>Moins</span>
+                        <div class="legend-cells">
+                            <div class="legend-cell" style="background: ${getLevelColor(habit.color, 0)}"></div>
+                            <div class="legend-cell" style="background: ${getLevelColor(habit.color, 1)}"></div>
+                            <div class="legend-cell" style="background: ${getLevelColor(habit.color, 2)}"></div>
+                            <div class="legend-cell" style="background: ${getLevelColor(habit.color, 3)}"></div>
+                            <div class="legend-cell" style="background: ${getLevelColor(habit.color, 4)}"></div>
+                        </div>
+                        <span>Plus</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderContributionGraph(habit) {
+            const today = new Date();
+            const startDate = new Date(today);
+            startDate.setDate(startDate.getDate() - 364);
+            
+            // Align to Sunday
+            const dayOfWeek = startDate.getDay();
+            startDate.setDate(startDate.getDate() - dayOfWeek);
+
+            // Month labels
+            const months = [];
+            let currentMonth = -1;
+            let weekCount = 0;
+
+            // Build weeks
+            let weeksHtml = '';
+            let date = new Date(startDate);
+            
+            while (date <= today || date.getDay() !== 0) {
+                if (date.getDate() <= 7 && date.getMonth() !== currentMonth) {
+                    months.push({ name: getMonthName(date.getMonth()), week: weekCount });
+                    currentMonth = date.getMonth();
+                }
+
+                let weekHtml = '<div class="week-column">';
+                for (let d = 0; d < 7; d++) {
+                    const dateStr = getDateString(date);
+                    const isCompleted = habit.completedDates.includes(dateStr);
+                    const isFuture = date > today;
+                    const level = isCompleted ? 4 : 0;
+                    const color = isFuture ? 'transparent' : getLevelColor(habit.color, level);
+                    
+                    weekHtml += `<div class="day-cell" 
+                        style="background: ${color}; ${isFuture ? 'opacity: 0.3; cursor: default;' : ''}"
+                        data-date="${dateStr}"
+                        data-habit="${habit.id}"
+                        ${!isFuture ? `onclick="toggleDate('${habit.id}', '${dateStr}')"` : ''}
+                        onmouseenter="showTooltip(event, '${formatDate(date)}', ${isCompleted})"
+                        onmouseleave="hideTooltip()"></div>`;
+                    
+                    date.setDate(date.getDate() + 1);
+                }
+                weekHtml += '</div>';
+                weeksHtml += weekHtml;
+                weekCount++;
+            }
+
+            // Month labels HTML
+            const monthLabelsHtml = months.map((m, i) => {
+                const nextWeek = months[i + 1]?.week || weekCount;
+                const width = (nextWeek - m.week) * 15;
+                return `<span class="month-label" style="width: ${width}px">${m.name}</span>`;
+            }).join('');
+
+            return `
+                <div class="month-labels">${monthLabelsHtml}</div>
+                <div class="graph-container">${weeksHtml}</div>
+            `;
+        }
+
+        // Stats
+        function updateStats() {
+            const today = getDateString(new Date());
+            
+            document.getElementById('total-habits').textContent = habits.length;
+            
+            const todayCompleted = habits.filter(h => h.completedDates.includes(today)).length;
+            document.getElementById('today-completed').textContent = todayCompleted;
+            
+            const bestStreak = Math.max(0, ...habits.map(h => calculateStreak(h)));
+            document.getElementById('best-streak').textContent = bestStreak;
+            
+            const totalCompletions = habits.reduce((sum, h) => sum + h.completedDates.length, 0);
+            document.getElementById('total-completions').textContent = totalCompletions;
+        }
+
+        function calculateStreak(habit) {
+            if (habit.completedDates.length === 0) return 0;
+            
+            const sortedDates = [...habit.completedDates].sort().reverse();
+            const today = getDateString(new Date());
+            const yesterday = getDateString(new Date(Date.now() - 86400000));
+            
+            // Check if streak is active
+            if (!sortedDates.includes(today) && !sortedDates.includes(yesterday)) {
+                return 0;
+            }
+
+            let streak = 0;
+            let checkDate = sortedDates.includes(today) ? new Date() : new Date(Date.now() - 86400000);
+            
+            while (true) {
+                const dateStr = getDateString(checkDate);
+                if (sortedDates.includes(dateStr)) {
+                    streak++;
+                    checkDate.setDate(checkDate.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+            
+            return streak;
+        }
+
+        // Helpers
+        function getDateString(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function formatDate(date) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('fr-FR', options);
+        }
+
+        function getMonthName(month) {
+            const months = ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aou', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return months[month];
+        }
+
+        function getLevelColor(baseColor, level) {
+            if (level === 0) {
+                return getComputedStyle(document.body).getPropertyValue('--contribution-0').trim();
+            }
+            
+            // Parse hex color
+            const hex = baseColor.replace('#', '');
+            const r = parseInt(hex.substr(0, 2), 16);
+            const g = parseInt(hex.substr(2, 2), 16);
+            const b = parseInt(hex.substr(4, 2), 16);
+            
+            // Adjust brightness based on level
+            const factor = 0.25 + (level * 0.2);
+            const newR = Math.round(r * factor);
+            const newG = Math.round(g * factor);
+            const newB = Math.round(b * factor);
+            
+            return `rgb(${newR}, ${newG}, ${newB})`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Tooltip
+        function showTooltip(event, date, isCompleted) {
+            const tooltip = document.getElementById('tooltip');
+            tooltip.innerHTML = `<strong>${date}</strong><br>${isCompleted ? 'â Complete' : 'â Non complete'}`;
+            tooltip.style.display = 'block';
+            tooltip.style.left = event.pageX + 10 + 'px';
+            tooltip.style.top = event.pageY + 10 + 'px';
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
